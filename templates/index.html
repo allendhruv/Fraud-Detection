@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fraud Detection App</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .card {
+            margin-top: 50px;
+            padding: 20px;
+            border-radius: 15px;
+        }
+        h1 {
+            color: #0d6efd;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <h1 class="text-center">Fraud Detection</h1>
+                <form method="POST" action="/predict" id="fraudForm">
+                    <div class="mb-3">
+                        <label class="form-label">Transaction Type</label>
+                        <select name="type" class="form-select" id="transactionType" required>
+                            <option value="Cash Withdrawal">Cash Withdrawal</option>
+                            <option value="Bill Payment">Bill Payment</option>
+                            <option value="Money Transfer">Money Transfer</option>
+                            <option value="Debit Transaction">Debit Transaction</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Amount</label>
+                        <input type="number" step="0.01" name="amount" class="form-control" required>
+                    </div>
+                    
+                    <!-- Origin balances -->
+                    <div class="mb-3 origin-fields">
+                        <label class="form-label">Old Balance (Origin Account)</label>
+                        <input type="number" step="0.01" name="oldbalanceOrg" class="form-control" required>
+                    </div>
+                    <div class="mb-3 origin-fields">
+                        <label class="form-label">New Balance (Origin Account)</label>
+                        <input type="number" step="0.01" name="newbalanceOrig" class="form-control" required>
+                    </div>
+                    
+                    <!-- Destination balances -->
+                    <div class="mb-3 dest-fields">
+                        <label class="form-label">Old Balance (Destination Account)</label>
+                        <input type="number" step="0.01" name="oldbalanceDest" class="form-control" required>
+                    </div>
+                    <div class="mb-3 dest-fields">
+                        <label class="form-label">New Balance (Destination Account)</label>
+                        <input type="number" step="0.01" name="newbalanceDest" class="form-control" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Predict</button>
+                </form>
+                {% if prediction_text %}
+                    <div class="alert alert-info mt-3 text-center">
+                        {{ prediction_text }}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const transactionType = document.getElementById("transactionType");
+    const originFields = document.querySelectorAll(".origin-fields");
+    const destFields = document.querySelectorAll(".dest-fields");
+
+    function toggleFields() {
+        const type = transactionType.value;
+
+        if (type === "Debit Transaction" || type === "Bill Payment") {
+            originFields.forEach(el => el.style.display = "block");
+            destFields.forEach(el => {
+                el.style.display = "none";
+                el.querySelector("input").value = 0;
+            });
+        } else if (type === "Cash Withdrawal" || type === "Money Transfer") {
+            originFields.forEach(el => el.style.display = "block");
+            destFields.forEach(el => el.style.display = "block");
+        }
+    }
+
+    transactionType.addEventListener("change", toggleFields);
+    toggleFields();
+});
+</script>
+</body>
+</html>
